@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 0; color: #333333; }
+    .container { max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    .header { background-color: #002f6c; padding: 30px; text-align: center; color: #ffffff; }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+    .content { padding: 40px 30px; line-height: 1.6; }
+    .content p { font-size: 16px; margin-bottom: 24px; }
+    .btn-container { text-align: center; margin: 35px 0; }
+    .btn { background-color: #00c853; color: #ffffff !important; text-decoration: none; padding: 14px 30px; font-size: 16px; font-weight: bold; border-radius: 5px; display: inline-block; }
+    .footer { background-color: #f8f9fa; padding: 20px; text-align: center; font-size: 12px; color: #777777; border-top: 1px solid #eeeeee; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>AuxCorretor SaaS</h1>
+  </div>
+  <div class="content">
+    <p>Olá,</p>
+    <p>Você foi convidado profissionalmente para fazer parte da equipe de corretores da imobiliária <strong>{{nomeImobiliaria}}</strong> no nosso sistema.</p>
+    <p>Ao aceitar este convite, você terá acesso compartilhado à carteira de imóveis, ferramentas de atendimento e agendamento de visitas da empresa.</p>
+    <div class="btn-container">
+      <a href="{{linkAceite}}" class="btn">Aceitar Convite</a>
+    </div>
+    <p>Caso o botão acima não funcione, copie e cole o link abaixo no seu navegador:</p>
+    <p style="word-break: break-all; color: #002f6c; font-size: 14px;">{{linkAceite}}</p>
+  </div>
+  <div class="footer">
+    Este é um e-mail automático enviado pela plataforma AuxCorretor.<br>Por favor, não responda a esta mensagem.
+  </div>
+</div>
+</body>
+</html>
