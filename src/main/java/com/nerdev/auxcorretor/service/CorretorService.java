@@ -1,5 +1,7 @@
 package com.nerdev.auxcorretor.service;
 
+import com.nerdev.auxcorretor.dto.conta.ContaCreateRequestDTO;
+import com.nerdev.auxcorretor.dto.conta.ContaResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorFindResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorUpdateRequestDTO;
@@ -8,11 +10,20 @@ import com.nerdev.auxcorretor.exception.NotFoundException;
 import com.nerdev.auxcorretor.mapper.CorretorMapper;
 import com.nerdev.auxcorretor.model.Conta;
 import com.nerdev.auxcorretor.model.Corretor;
+import com.nerdev.auxcorretor.model.CorretorConta;
 import com.nerdev.auxcorretor.model.Usuario;
+import com.nerdev.auxcorretor.model.enums.PerfilUsuarioEnum;
+import com.nerdev.auxcorretor.model.enums.PlanoEnum;
+import com.nerdev.auxcorretor.model.enums.StatusContaEnum;
+import com.nerdev.auxcorretor.model.enums.TipoContaEnum;
+import com.nerdev.auxcorretor.repository.ContaRepository;
+import com.nerdev.auxcorretor.repository.CorretorContaRepository;
 import com.nerdev.auxcorretor.repository.CorretorRepository;
+import com.nerdev.auxcorretor.repository.UsuarioRepository;
 import com.nerdev.auxcorretor.repository.specs.CorretorSpecs;
 import com.nerdev.auxcorretor.repository.specs.SpecificationBuilder;
 import com.nerdev.auxcorretor.validation.CorretorValidator;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,9 +31,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import static com.nerdev.auxcorretor.repository.specs.CorretorSpecs.*;
-
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 
@@ -31,7 +42,11 @@ import java.util.UUID;
 public class CorretorService {
 
     private final CorretorRepository corretorRepository;
+    private final ContaRepository contaRepository;
+    private final CorretorContaRepository corretorContaRepository;
     private final CorretorMapper corretorMapper;
+    private final UsuarioRepository usuarioRepository;
+    private final ContaService contaService;
     private final CorretorValidator corretorValidator;
     private final ServiceUtils serviceUtils;
 
@@ -60,6 +75,40 @@ public class CorretorService {
         }
         corretorEncontrado.setAtivo(true);
         corretorRepository.save(corretorEncontrado);
+    }
+
+    @Transactional
+    public void desvincularCorretor(PlanoEnum plano, String telefone, String email) {
+        Corretor corretorLogado = getCorretor();
+        Usuario usuarioLogado = getUsuarioLogado();
+        CorretorConta corretorContaAtivo = corretorLogado.getCorretorContas().stream()
+                .filter(x -> x.getDeletedAt() == null)
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("CorretorConta não encontrado."));
+
+        ContaCreateRequestDTO contaRequest = new ContaCreateRequestDTO(
+                corretorLogado.getNome(),
+                TipoContaEnum.INDIVIDUAL,
+                corretorLogado.getCpf(),
+                plano,
+                StatusContaEnum.ATIVA,
+                telefone,
+                email
+        );
+
+        ContaResponseDTO contaResponse = contaService.criarConta(contaRequest);
+
+        Conta novaConta = contaRepository.getReferenceById(contaResponse.contaId());
+
+        usuarioLogado.setConta(novaConta);
+        corretorContaAtivo.setDeletedAt(LocalDateTime.now());
+        CorretorConta corretorConta = criarCorretorConta(corretorLogado, novaConta);
+        corretorLogado.getCorretorContas().add(corretorConta);
+        usuarioLogado.setPerfilUsuario(Set.of(PerfilUsuarioEnum.ROLE_CORRETOR_INDIVIDUAL));
+
+        corretorRepository.save(corretorLogado);
+        usuarioRepository.save(usuarioLogado);
+        corretorContaRepository.save(corretorConta);
     }
 
     public CorretorResponseDTO buscarCorretorPorId(UUID id) {
@@ -102,6 +151,14 @@ public class CorretorService {
         return serviceUtils.obterContaLogado();
     }
 
+    private Corretor getCorretor() {
+        return serviceUtils.obterCorretorLogado();
+    }
+
+    private Usuario getUsuarioLogado() {
+        return serviceUtils.obterUsuarioLogado();
+    }
+
     private Corretor buscarCorretorNoEscopo(UUID id) {
         Conta contaLogado = getContaLogado();
         corretorValidator.validaPertencimentoDoCorretorAlvo(id, contaLogado.getId());
@@ -109,5 +166,12 @@ public class CorretorService {
                 .orElseThrow(() -> new NotFoundException("Corretor não encontrado."));
     }
 
+    private CorretorConta criarCorretorConta(Corretor corretor, Conta conta) {
+        return CorretorConta.builder()
+                .corretor(corretor)
+                .conta(conta)
+                .emailProfissional(conta.getEmailResponsavel())
+                .build();
+    }
 
 }
