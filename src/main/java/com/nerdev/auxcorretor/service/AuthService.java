@@ -4,9 +4,10 @@ import com.nerdev.auxcorretor.dto.auth.*;
 import com.nerdev.auxcorretor.dto.conta.ContaCreateRequestDTO;
 import com.nerdev.auxcorretor.dto.conta.ContaResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorCreateRequestDTO;
+import com.nerdev.auxcorretor.dto.email.AceitarConviteCadastroRequestDTO;
+import com.nerdev.auxcorretor.dto.email.AceitarConviteCadastroResponseDTO;
 import com.nerdev.auxcorretor.dto.imobiliaria.ImobiliariaCreateRequestDto;
 import com.nerdev.auxcorretor.dto.imobiliaria.endereco.EnderecoCreateRequestDTO;
-import com.nerdev.auxcorretor.exception.BusinessException;
 import com.nerdev.auxcorretor.mapper.AuthMapper;
 import com.nerdev.auxcorretor.model.*;
 import com.nerdev.auxcorretor.model.enums.PerfilUsuarioEnum;
@@ -66,7 +67,7 @@ public class AuthService {
         usuarioRepository.save(usuario);
         corretorContaRepository.save(corretorConta);
 
-        return authMapper.responseCorretor(contaResponse, corretor, usuario);
+        return authMapper.responseCorretorVinculado(contaResponse, corretor, usuario);
     }
 
     @Transactional
@@ -96,6 +97,36 @@ public class AuthService {
         imobiliariaRepository.save(imobiliaria);
 
         return authMapper.responseImobiliaria(contaResponse, imobiliaria, usuario);
+    }
+
+    @Transactional
+    public AceitarConviteCadastroResponseDTO CriarUsuarioNovoUsuarioPorConvite(AceitarConviteCadastroRequestDTO createRequest, Convite convite) {
+        CorretorCreateRequestDTO corretorRequest = createRequest.corretorCreateRequestDTO();
+        UsuarioCredencialRequestDTO userCredResquestDTO = createRequest.credencialRequestDTO();
+        Conta conta = convite.getConta();
+
+        Usuario usuarioCriado = criarUsuario(userCredResquestDTO.nomeExibicao(), conta, convite.getPerfilUsuario());
+
+        Corretor corretor = criarCorretor(corretorRequest, usuarioCriado);
+
+        CorretorConta corretorConta = criarCorretorConta(corretor, conta);
+
+        String senhaHash = criptografarSenha(userCredResquestDTO.senha());
+        CredencialUsuario credencialUsuario = criarCredencial(
+                userCredResquestDTO.login(),
+                convite.getEmail(),
+                usuarioCriado,
+                ProviderTypeEnum.LOGIN_LOCAL,
+                senhaHash);
+
+        usuarioCriado.adicionarCredencial(credencialUsuario);
+        corretor.setCorretorContas(Set.of(corretorConta));
+
+        usuarioRepository.save(usuarioCriado);
+        corretorRepository.save(corretor);
+        corretorContaRepository.save(corretorConta);
+
+        return authMapper.responseCorretorPorConvite(corretor, usuarioCriado);
     }
 
     private Imobiliaria criarImobiliaria(ImobiliariaCreateRequestDto imobiliariaDto, EnderecoCreateRequestDTO enderecoDto, Conta conta) {

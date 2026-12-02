@@ -11,7 +11,7 @@ import java.util.UUID;
 @Repository
 public interface ConviteRepository extends JpaRepository<Convite, UUID> {
 
-    boolean existsByContaIdEmailAndStatusConvite(UUID contaIdEmail, String email, StatusConviteEnum statusConvite);
+    boolean existsByContaIdAndEmailAndStatusConvite(UUID contaIdEmail, String email, StatusConviteEnum statusConvite);
     Optional<Convite> findByToken(String token);
 
 }

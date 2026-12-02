@@ -1,5 +1,6 @@
 package com.nerdev.auxcorretor.validation;
 
+import com.nerdev.auxcorretor.dto.email.AceitarConviteCadastroRequestDTO;
 import com.nerdev.auxcorretor.dto.email.ConviteRequestDTO;
 import com.nerdev.auxcorretor.exception.BusinessException;
 import com.nerdev.auxcorretor.exception.NotFoundException;
@@ -55,7 +56,7 @@ public class ConviteValidator {
     private void validaDuplicidadeAtiva(ConviteRequestDTO conviteDto, UUID contaId) {
         if (conviteDto == null) return;
 
-        boolean existeConvite = conviteRepository.existsByContaIdEmailAndStatusConvite(
+        boolean existeConvite = conviteRepository.existsByContaIdAndEmailAndStatusConvite(
                 contaId,
                 conviteDto.email(),
                 StatusConviteEnum.PENDENTE);

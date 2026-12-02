@@ -1,8 +1,7 @@
 package com.nerdev.auxcorretor.service.email;
 
-import com.nerdev.auxcorretor.dto.email.ConviteRequestDTO;
-import com.nerdev.auxcorretor.dto.email.ConviteResponseDTO;
-import com.nerdev.auxcorretor.dto.email.ImobiliariaLinkDTO;
+import com.nerdev.auxcorretor.dto.auth.UsuarioCredencialResponseDTO;
+import com.nerdev.auxcorretor.dto.email.*;
 import com.nerdev.auxcorretor.exception.NotFoundException;
 import com.nerdev.auxcorretor.mapper.ConviteMapper;
 import com.nerdev.auxcorretor.model.*;
@@ -10,6 +9,7 @@ import com.nerdev.auxcorretor.model.enums.StatusConviteEnum;
 import com.nerdev.auxcorretor.repository.ConviteRepository;
 import com.nerdev.auxcorretor.repository.CorretorContaRepository;
 import com.nerdev.auxcorretor.repository.UsuarioRepository;
+import com.nerdev.auxcorretor.service.AuthService;
 import com.nerdev.auxcorretor.service.ServiceUtils;
 import com.nerdev.auxcorretor.validation.ConviteValidator;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +30,7 @@ public class ConviteService {
     private final ServiceUtils serviceUtils;
     private final EmailService emailService;
     private final ConviteMapper conviteMapper;
+    private final AuthService authService;
     private final ConviteValidator conviteValidator;
     private final UsuarioRepository usuarioRepository;
 
@@ -53,7 +54,7 @@ public class ConviteService {
     }
 
     @Transactional
-    public void aceitarConviteCorretorLogado (String token) {
+    public void aceitarConviteCorretorLogado(String token) {
         Convite conviteAtivo = conviteValidator.validaTokenEObterConvite(token);
         Conta novaConta = conviteAtivo.getConta();
 
@@ -76,10 +77,20 @@ public class ConviteService {
         salvaEntidades(corretorContaAntigo, novoCorretorConta, usuario, conviteAtivo);
     }
 
+    public UsuarioCredencialResponseDTO aceitarConviteNovoUsuario(AceitarConviteCadastroRequestDTO aceitarConviteDto, String token) {
+        Convite conviteAtivo = conviteValidator.validaTokenEObterConvite(token);
 
+        AceitarConviteCadastroResponseDTO aceitarConviteCadastroResponseDTO = authService.CriarUsuarioNovoUsuarioPorConvite(
+                aceitarConviteDto, conviteAtivo
+        );
+        conviteAtivo.setStatusConvite(StatusConviteEnum.ACEITO);
+        conviteRepository.save(conviteAtivo);
+
+        return aceitarConviteCadastroResponseDTO.credencialResponseDTO();
+    }
 
     private void salvaEntidades(CorretorConta corretorContaAntigo, CorretorConta novoCorretorConta,
-                       Usuario usuario, Convite conviteAtivo) {
+                                Usuario usuario, Convite conviteAtivo) {
         corretorContaRepository.save(corretorContaAntigo);
         corretorContaRepository.save(novoCorretorConta);
         usuarioRepository.save(usuario);
@@ -105,7 +116,7 @@ public class ConviteService {
         return serviceUtils.obterCorretorLogado();
     }
 
-    private CorretorConta getCorretorContaAtivo(Corretor corretor){
+    private CorretorConta getCorretorContaAtivo(Corretor corretor) {
         return corretor.getCorretorContas().stream()
                 .filter(cc -> cc.getDeletedAt() == null)
                 .findFirst()

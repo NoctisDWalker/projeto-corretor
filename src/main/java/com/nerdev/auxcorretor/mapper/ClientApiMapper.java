@@ -1,7 +1,7 @@
 package com.nerdev.auxcorretor.mapper;
 
-import com.nerdev.auxcorretor.dto.ClientApi.ClientApiRequestDTO;
-import com.nerdev.auxcorretor.dto.ClientApi.ClientApiResponseDTO;
+import com.nerdev.auxcorretor.dto.clientApi.ClientApiRequestDTO;
+import com.nerdev.auxcorretor.dto.clientApi.ClientApiResponseDTO;
 import com.nerdev.auxcorretor.model.Client;
 import org.mapstruct.Mapper;
 

@@ -1,7 +1,7 @@
 package com.nerdev.auxcorretor.service;
 
-import com.nerdev.auxcorretor.dto.ClientApi.ClientApiRequestDTO;
-import com.nerdev.auxcorretor.dto.ClientApi.ClientApiResponseDTO;
+import com.nerdev.auxcorretor.dto.clientApi.ClientApiRequestDTO;
+import com.nerdev.auxcorretor.dto.clientApi.ClientApiResponseDTO;
 import com.nerdev.auxcorretor.exception.BusinessException;
 import com.nerdev.auxcorretor.mapper.ClientApiMapper;
 import com.nerdev.auxcorretor.model.Client;

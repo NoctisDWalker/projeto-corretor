@@ -1,4 +1,4 @@
-package com.nerdev.auxcorretor.dto.ClientApi;
+package com.nerdev.auxcorretor.dto.clientApi;
 
 public record ClientApiRequestDTO(
          String clientId,

@@ -1,8 +1,8 @@
 package com.nerdev.auxcorretor.controller;
 
 import com.nerdev.auxcorretor.controller.docs.ClientApiDoc;
-import com.nerdev.auxcorretor.dto.ClientApi.ClientApiRequestDTO;
-import com.nerdev.auxcorretor.dto.ClientApi.ClientApiResponseDTO;
+import com.nerdev.auxcorretor.dto.clientApi.ClientApiRequestDTO;
+import com.nerdev.auxcorretor.dto.clientApi.ClientApiResponseDTO;
 import com.nerdev.auxcorretor.security.annotations.permissions.clientapi.PodeCadastrarClientApi;
 import com.nerdev.auxcorretor.service.ClientApiService;
 import com.nerdev.auxcorretor.web.util.RestLocationBuilder;

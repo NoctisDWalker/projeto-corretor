@@ -1,7 +1,7 @@
 package com.nerdev.auxcorretor.controller.docs;
 
-import com.nerdev.auxcorretor.dto.ClientApi.ClientApiRequestDTO;
-import com.nerdev.auxcorretor.dto.ClientApi.ClientApiResponseDTO;
+import com.nerdev.auxcorretor.dto.clientApi.ClientApiRequestDTO;
+import com.nerdev.auxcorretor.dto.clientApi.ClientApiResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
