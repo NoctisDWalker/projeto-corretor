@@ -1,5 +1,6 @@
 package com.nerdev.auxcorretor.controller;
 
+import com.nerdev.auxcorretor.controller.docs.ConvitesDoc;
 import com.nerdev.auxcorretor.dto.email.AceitarConviteCadastroRequestDTO;
 import com.nerdev.auxcorretor.dto.email.AceitarConviteCadastroResponseDTO;
 import com.nerdev.auxcorretor.dto.email.ConviteRequestDTO;
@@ -16,11 +17,12 @@ import java.net.URI;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/convites")
-public class ConviteController {
+public class ConviteController implements ConvitesDoc {
 
     private final ConviteService conviteService;
     private final RestLocationBuilder restLocationBuilder;
 
+    @Override
     @PostMapping("/criar-convite")
     public ResponseEntity<ConviteResponseDTO> criarConvite(
             @Valid @RequestBody ConviteRequestDTO conviteRequestDTO
@@ -30,6 +32,7 @@ public class ConviteController {
         return ResponseEntity.created(location).body(conviteResponse);
     }
 
+    @Override
     @PostMapping("/aceitar/novo-usuario/{token}")
     public ResponseEntity<AceitarConviteCadastroResponseDTO> aceitarConviteNovoUsuario(
             @Valid @RequestBody AceitarConviteCadastroRequestDTO requestDTO,
@@ -40,6 +43,7 @@ public class ConviteController {
         return ResponseEntity.created(location).body(responeDto);
     }
 
+    @Override
     @PostMapping("/aceitar/corretor-logado/{token}")
     public ResponseEntity<Void> aceitarConvitePorCorretorLogado(
             @PathVariable String token) {

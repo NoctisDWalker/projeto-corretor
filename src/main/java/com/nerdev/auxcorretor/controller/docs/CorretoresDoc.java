@@ -3,6 +3,7 @@ package com.nerdev.auxcorretor.controller.docs;
 import com.nerdev.auxcorretor.dto.corretor.CorretorFindResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorUpdateRequestDTO;
+import com.nerdev.auxcorretor.dto.corretor.DesvincularCorretorRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -10,8 +11,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 import java.util.UUID;
@@ -60,6 +63,18 @@ public interface CorretoresDoc {
             @ApiResponse(responseCode = "500", description = MSG_500, content = @Content)
     })
     ResponseEntity<Void> reativar(@Parameter(description = "ID único do corretor") UUID id);
+
+    @Operation(
+            summary = "Desvincular corretor de forma voluntária",
+            description = "Permite que um corretor vinculado ou gerente peça demissão da imobiliária atual. O sistema encerra o vínculo histórico (soft delete), rebaixa o perfil do usuário para autônomo e fatura uma nova conta individual do zero com plano básico de forma automática."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Desvinculação concluída com sucesso e nova conta individual ativada."),
+            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
+            @ApiResponse(responseCode = "404", description = "Histórico ativo do corretor com a imobiliária não foi localizado no banco."),
+            @ApiResponse(responseCode = "422", description = "Erro de integridade ou dados inconsistentes enviados no payload.")
+    })
+    ResponseEntity<Void> desvincularCorretorDaConta(DesvincularCorretorRequestDTO requestDto);
 
     @Operation(summary = "Buscar corretor por ID", description = "Retorna os detalhes de um corretor específico dentro do escopo da conta.")
     @ApiResponses({

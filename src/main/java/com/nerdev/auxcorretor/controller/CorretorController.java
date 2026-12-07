@@ -48,6 +48,7 @@ public class CorretorController implements CorretoresDoc {
         return ResponseEntity.noContent().build();
     }
 
+    @Override
     @PatchMapping("/desvincular")
     public ResponseEntity<Void> desvincularCorretorDaConta(
             @RequestBody @Valid DesvincularCorretorRequestDTO requestDto) {
