@@ -4,6 +4,7 @@ import com.nerdev.auxcorretor.controller.docs.CorretoresDoc;
 import com.nerdev.auxcorretor.dto.corretor.CorretorFindResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorUpdateRequestDTO;
+import com.nerdev.auxcorretor.dto.corretor.DesvincularCorretorRequestDTO;
 import com.nerdev.auxcorretor.security.annotations.permissions.corretores.*;
 import com.nerdev.auxcorretor.service.CorretorService;
 import jakarta.validation.Valid;
@@ -46,6 +47,14 @@ public class CorretorController implements CorretoresDoc {
         corretorService.reativarCorretor(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/desvincular")
+    public ResponseEntity<Void> desvincularCorretorDaConta(
+            @RequestBody @Valid DesvincularCorretorRequestDTO requestDto) {
+        corretorService.desvincularCorretor(requestDto);
+        return ResponseEntity.noContent().build();
+    }
+
     @Override
     @GetMapping("/{id}/buscarUm")
     @PodeBuscarCorretoresPorId

@@ -1,5 +1,6 @@
 package com.nerdev.auxcorretor.dto.auth;
 
+import com.nerdev.auxcorretor.dto.conta.ContaCadastroInicialRequestDTO;
 import com.nerdev.auxcorretor.dto.conta.ContaCreateRequestDTO;
 import com.nerdev.auxcorretor.dto.imobiliaria.ImobiliariaCreateRequestDto;
 import com.nerdev.auxcorretor.dto.imobiliaria.endereco.EnderecoCreateRequestDTO;
@@ -9,7 +10,7 @@ import jakarta.validation.constraints.NotNull;
 public record RegistrarImobiliariaRequestDTO(
 
         @Valid @NotNull(message = "Os dados da conta são obrigatórios.")
-        ContaCreateRequestDTO conta,
+        ContaCadastroInicialRequestDTO conta,
 
         @Valid @NotNull(message = "Os dados da imobiliária são obrigatórios.")
         ImobiliariaCreateRequestDto imobiliaria,

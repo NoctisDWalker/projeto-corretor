@@ -1,6 +1,7 @@
 package com.nerdev.auxcorretor.service;
 
 import com.nerdev.auxcorretor.dto.auth.*;
+import com.nerdev.auxcorretor.dto.conta.ContaCadastroInicialRequestDTO;
 import com.nerdev.auxcorretor.dto.conta.ContaCreateRequestDTO;
 import com.nerdev.auxcorretor.dto.conta.ContaResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorCreateRequestDTO;
@@ -12,6 +13,8 @@ import com.nerdev.auxcorretor.mapper.AuthMapper;
 import com.nerdev.auxcorretor.model.*;
 import com.nerdev.auxcorretor.model.enums.PerfilUsuarioEnum;
 import com.nerdev.auxcorretor.model.enums.ProviderTypeEnum;
+import com.nerdev.auxcorretor.model.enums.StatusContaEnum;
+import com.nerdev.auxcorretor.model.enums.TipoContaEnum;
 import com.nerdev.auxcorretor.repository.*;
 import com.nerdev.auxcorretor.validation.RegistrarCorretorValidator;
 import jakarta.transaction.Transactional;
@@ -19,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Service
@@ -39,7 +43,7 @@ public class AuthService {
     @Transactional
     public RegistrarCorretorResponseDTO registrarCorretorIndividual(RegistrarCorretorRequestDTO createRequest) {
 
-        ContaCreateRequestDTO contaRequest = createRequest.conta();
+        ContaCreateRequestDTO contaRequest = criaRequestContaDTO(createRequest.conta(), TipoContaEnum.INDIVIDUAL);
         CorretorCreateRequestDTO corretorRequest = createRequest.corretor();
         UsuarioCredencialRequestDTO userCredResquestDTO = createRequest.credencialUsuario();
 
@@ -63,8 +67,8 @@ public class AuthService {
         CorretorConta corretorConta = criarCorretorConta(corretor, conta);
         corretor.setCorretorContas(Set.of(corretorConta));
 
-        corretorRepository.save(corretor);
         usuarioRepository.save(usuario);
+        corretorRepository.save(corretor);
         corretorContaRepository.save(corretorConta);
 
         return authMapper.responseCorretorVinculado(contaResponse, corretor, usuario);
@@ -73,7 +77,7 @@ public class AuthService {
     @Transactional
     public RegistrarImobiliariaResponseDTO registrarImobiliaria(RegistrarImobiliariaRequestDTO createRequest) {
 
-        ContaCreateRequestDTO contaRequestDTO = createRequest.conta();
+        ContaCreateRequestDTO contaRequestDTO = criaRequestContaDTO(createRequest.conta(), TipoContaEnum.IMOBILIARIA);
         ImobiliariaCreateRequestDto imobiliariaRequestDTO = createRequest.imobiliaria();
         EnderecoCreateRequestDTO enderecoRequestDTO = createRequest.endereco();
         UsuarioCredencialRequestDTO userCredResquestDTO = createRequest.credencialUsuario();
@@ -120,7 +124,10 @@ public class AuthService {
                 senhaHash);
 
         usuarioCriado.adicionarCredencial(credencialUsuario);
-        corretor.setCorretorContas(Set.of(corretorConta));
+
+        Set<CorretorConta> historicoMutavel = new HashSet<>();
+        historicoMutavel.add(corretorConta);
+        corretor.setCorretorContas(historicoMutavel);
 
         usuarioRepository.save(usuarioCriado);
         corretorRepository.save(corretor);
@@ -183,6 +190,18 @@ public class AuthService {
                 .nomeExibicao(nomeExibicao)
                 .perfilUsuario(Set.of(perfil))
                 .build();
+    }
+
+    private ContaCreateRequestDTO criaRequestContaDTO(ContaCadastroInicialRequestDTO cadastroInicialRequest, TipoContaEnum tipo){
+        return new ContaCreateRequestDTO(
+                cadastroInicialRequest.nome(),
+                tipo,
+                cadastroInicialRequest.documento(),
+                cadastroInicialRequest.plano(),
+                StatusContaEnum.ATIVA,
+                cadastroInicialRequest.telefoneResponsavel(),
+                cadastroInicialRequest.emailResponsavel()
+        );
     }
 
     private String criptografarSenha(String senha) {

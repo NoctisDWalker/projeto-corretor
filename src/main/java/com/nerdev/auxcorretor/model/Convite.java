@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "convide")
+@Table(name = "convite")
 @Getter
 @Setter
 @Builder

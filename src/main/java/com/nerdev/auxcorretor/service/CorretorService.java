@@ -5,6 +5,7 @@ import com.nerdev.auxcorretor.dto.conta.ContaResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorFindResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorResponseDTO;
 import com.nerdev.auxcorretor.dto.corretor.CorretorUpdateRequestDTO;
+import com.nerdev.auxcorretor.dto.corretor.DesvincularCorretorRequestDTO;
 import com.nerdev.auxcorretor.exception.BusinessException;
 import com.nerdev.auxcorretor.exception.NotFoundException;
 import com.nerdev.auxcorretor.mapper.CorretorMapper;
@@ -32,6 +33,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -78,7 +80,11 @@ public class CorretorService {
     }
 
     @Transactional
-    public void desvincularCorretor(PlanoEnum plano, String telefone, String email) {
+    public void desvincularCorretor(DesvincularCorretorRequestDTO requestDto) {
+        PlanoEnum plano = requestDto.plano();
+        String telefone = requestDto.telefone();
+        String email = requestDto.email();
+
         Corretor corretorLogado = getCorretor();
         Usuario usuarioLogado = getUsuarioLogado();
         CorretorConta corretorContaAtivo = corretorLogado.getCorretorContas().stream()
@@ -103,8 +109,14 @@ public class CorretorService {
         usuarioLogado.setConta(novaConta);
         corretorContaAtivo.setDeletedAt(LocalDateTime.now());
         CorretorConta corretorConta = criarCorretorConta(corretorLogado, novaConta);
-        corretorLogado.getCorretorContas().add(corretorConta);
-        usuarioLogado.setPerfilUsuario(Set.of(PerfilUsuarioEnum.ROLE_CORRETOR_INDIVIDUAL));
+
+        Set<CorretorConta> historicoMutavel = new HashSet<>(corretorLogado.getCorretorContas());
+        historicoMutavel.add(corretorConta);
+        corretorLogado.setCorretorContas(historicoMutavel);
+
+        Set<PerfilUsuarioEnum> novosPerfis = new HashSet<>();
+        novosPerfis.add(PerfilUsuarioEnum.ROLE_CORRETOR_INDIVIDUAL);
+        usuarioLogado.setPerfilUsuario(novosPerfis);
 
         corretorRepository.save(corretorLogado);
         usuarioRepository.save(usuarioLogado);

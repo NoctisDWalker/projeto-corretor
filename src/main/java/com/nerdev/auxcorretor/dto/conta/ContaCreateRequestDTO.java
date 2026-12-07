@@ -8,19 +8,25 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record ContaCreateRequestDTO(
-        @NotBlank
+        @NotBlank(message = "O nome é obrigatório.")
         String nome,
-        @NotNull
+
+        @NotNull(message = "O tipo da conta é obrigatório.")
         TipoContaEnum tipoConta,
-        @NotBlank
+
+        @NotBlank(message = "O documento é obrigatório.")
         String documento,
-        @NotNull
+
+        @NotNull(message = "O plano é obrigatório.")
         PlanoEnum plano,
-        @NotNull
+
+        @NotNull(message = "O status é obrigatório.")
         StatusContaEnum statusConta,
-        @NotBlank
+
+        @NotBlank(message = "O telefone é obrigatório.")
         String telefoneResponsavel,
-        @NotBlank
+
+        @NotBlank(message = "O email é obrigatório.")
         @Email
         String emailResponsavel
 ) {

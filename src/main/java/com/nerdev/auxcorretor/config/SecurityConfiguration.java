@@ -5,9 +5,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -34,7 +36,9 @@ public class SecurityConfiguration {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> {
-                    authorize.requestMatchers(
+                     authorize.requestMatchers(HttpMethod.POST, "/publico/**").permitAll()
+                    .requestMatchers(
+                                    "/publico/**",
                                     "/auth/**",
                                     "/login",
                                     "/authorized",
@@ -47,6 +51,7 @@ public class SecurityConfiguration {
                                     "/imoveis/**",
                                     "/atendimentos/**",
                                     "/corretores/**",
+                                    "/convites/**",
                                     "/contas/**").authenticated()
                             .anyRequest()
                             .denyAll();
@@ -58,6 +63,17 @@ public class SecurityConfiguration {
                 })
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint))
                 .build();
+    }
+
+    @Bean
+    public WebSecurityCustomizer webSecurityCustomizer() {
+        return webSecurity -> {
+            webSecurity.ignoring()
+                    .requestMatchers(HttpMethod.POST, "/publico/**")
+                    .requestMatchers(HttpMethod.POST, "/auth/**")
+                    .requestMatchers(HttpMethod.POST, "/convites/**")
+                    .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html");
+        };
     }
 
     @Bean

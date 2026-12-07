@@ -77,7 +77,7 @@ public class ConviteService {
         salvaEntidades(corretorContaAntigo, novoCorretorConta, usuario, conviteAtivo);
     }
 
-    public UsuarioCredencialResponseDTO aceitarConviteNovoUsuario(AceitarConviteCadastroRequestDTO aceitarConviteDto, String token) {
+    public AceitarConviteCadastroResponseDTO aceitarConviteNovoUsuario(AceitarConviteCadastroRequestDTO aceitarConviteDto, String token) {
         Convite conviteAtivo = conviteValidator.validaTokenEObterConvite(token);
 
         AceitarConviteCadastroResponseDTO aceitarConviteCadastroResponseDTO = authService.CriarUsuarioNovoUsuarioPorConvite(
@@ -86,7 +86,7 @@ public class ConviteService {
         conviteAtivo.setStatusConvite(StatusConviteEnum.ACEITO);
         conviteRepository.save(conviteAtivo);
 
-        return aceitarConviteCadastroResponseDTO.credencialResponseDTO();
+        return aceitarConviteCadastroResponseDTO;
     }
 
     private void salvaEntidades(CorretorConta corretorContaAntigo, CorretorConta novoCorretorConta,

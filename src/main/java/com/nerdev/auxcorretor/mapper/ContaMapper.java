@@ -22,6 +22,7 @@ public interface ContaMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(ContaUpdateRequestDTO updateDto, @MappingTarget Conta entity);
 
+    @Mapping(target = "contaId", source = "id")
     ContaResponseDTO toDto(Conta conta);
 
 }
