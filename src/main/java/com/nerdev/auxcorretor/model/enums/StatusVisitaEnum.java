@@ -44,7 +44,8 @@ public enum StatusVisitaEnum {
         REMARCADA.proximosStatus = Set.of(
                 CONFIRMADA,
                 REALIZADA,
-                CANCELADA
+                CANCELADA,
+                NAO_COMPARECEU
         );
 
         CANCELADA.proximosStatus = Set.of(REMARCADA);
