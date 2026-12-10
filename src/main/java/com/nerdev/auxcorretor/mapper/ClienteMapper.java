@@ -11,6 +11,7 @@ public interface ClienteMapper {
     Cliente toEntity(ClienteCreateRequestDTO dto);
 
     @Mapping(target = "corretor", ignore = true)
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(@MappingTarget Cliente entity, ClienteUpdateRequestDTO dto);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
