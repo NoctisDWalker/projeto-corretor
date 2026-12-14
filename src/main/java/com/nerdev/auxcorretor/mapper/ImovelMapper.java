@@ -4,7 +4,7 @@ import com.nerdev.auxcorretor.dto.imovel.*;
 import com.nerdev.auxcorretor.model.Imovel;
 import org.mapstruct.*;
 
-@Mapper(componentModel = "spring", uses = {CorretorMapper.class})
+@Mapper(componentModel = "spring", uses = {CorretorMapper.class, EnderecoMapper.class})
 public interface ImovelMapper {
 
     @Mapping(target = "id", ignore = true)

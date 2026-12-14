@@ -1,5 +1,6 @@
 package com.nerdev.auxcorretor.dto.imovel;
 
+import com.nerdev.auxcorretor.dto.imobiliaria.endereco.EnderecoCreateRequestDTO;
 import com.nerdev.auxcorretor.model.enums.CompartilhamentoImovelEnum;
 import com.nerdev.auxcorretor.model.enums.FinalidadeImovelEnum;
 import com.nerdev.auxcorretor.model.enums.TipoImovelEnum;
@@ -11,13 +12,15 @@ import java.math.BigDecimal;
 
 @Schema
 public record ImovelCreateRequestDTO(
+       // Imovel
         @NotBlank String titulo,
         String descricao,
         @NotNull BigDecimal valor,
         @NotNull FinalidadeImovelEnum finalidadeImovel,
         @NotNull TipoImovelEnum tipoImovel,
         CompartilhamentoImovelEnum compartilhamentoImovel,
-        String cidade,
-        String bairro
+
+        // Endereco
+        EnderecoCreateRequestDTO endereco
 ) {
 }

@@ -33,6 +33,9 @@ public class Imovel {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Embedded
+    private Endereco endereco;
+
     @Column(nullable = false)
     private String titulo;
 
@@ -50,11 +53,6 @@ public class Imovel {
     @Enumerated(EnumType.STRING)
     private TipoImovelEnum tipoImovel;
 
-    @Column
-    private String cidade;
-
-    @Column
-    private String bairro;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)

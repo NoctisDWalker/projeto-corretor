@@ -20,8 +20,7 @@ public class ImovelBuilder {
                 .valor(new BigDecimal(350000))
                 .finalidadeImovel(FinalidadeImovelEnum.VENDA)
                 .tipoImovel(TipoImovelEnum.CASA)
-                .cidade("")
-                .bairro("")
+                .endereco(EnderecoBuilder.enderecoValido().build())
                 .statusImovel(StatusImovelEnum.DISPONIVEL)
                 .compartilhamentoImovel(CompartilhamentoImovelEnum.PRIVADO)
                 .corretorResponsavel(corretor);
