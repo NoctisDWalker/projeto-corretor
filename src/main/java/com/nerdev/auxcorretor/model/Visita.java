@@ -21,6 +21,7 @@ import java.util.UUID;
 @ToString(exclude = {"atendimento", "imovel"})
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 @EntityListeners(AuditingEntityListener.class)
 @Table(
         indexes = {

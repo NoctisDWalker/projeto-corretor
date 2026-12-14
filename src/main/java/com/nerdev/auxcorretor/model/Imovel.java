@@ -20,6 +20,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @ToString
+@Builder
 @EntityListeners(AuditingEntityListener.class)
 @Table(
         indexes = {

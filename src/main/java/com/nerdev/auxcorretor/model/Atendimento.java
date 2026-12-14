@@ -18,6 +18,7 @@ import java.util.UUID;
 @ToString(exclude = "visitas")
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 @EntityListeners(AuditingEntityListener.class)
 @Table(
         indexes = {
