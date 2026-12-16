@@ -20,24 +20,21 @@ public class ImovelValidator {
     }
 
     public void validaAtualizar(Imovel imovelPersistido, Imovel imovelAtualizado) {
-        validarMudancaStatus(imovelPersistido, imovelAtualizado);
+        validarMudancaStatus(imovelPersistido.getStatusImovel(), imovelAtualizado.getStatusImovel());
     }
 
     public void validaInativar(Imovel imovel) {
-        if (!imovel.getStatusImovel().podeTransicionarPara(StatusImovelEnum.INATIVO)) {
-            throw new BusinessException("Imovel não pode ser cancelada no status atual.");
-        }
+        StatusImovelEnum statusImovel = StatusImovelEnum.INATIVO;
+        validarMudancaStatus(imovel.getStatusImovel(), statusImovel);
     }
 
     public void validaReativar(Imovel imovel) {
-        if (!imovel.getStatusImovel().podeTransicionarPara(StatusImovelEnum.DISPONIVEL)) {
-            throw new BusinessException("Imóvel não pode ser inativado no status atual.");
-        }
+        StatusImovelEnum statusImovel = StatusImovelEnum.DISPONIVEL;
+        validarMudancaStatus(imovel.getStatusImovel(), statusImovel);
     }
 
-
     public void validaVisibilidade(Imovel imovelEncontrado, UUID corretorLogado) {
-        if (imovelEncontrado.getCorretorResponsavel().getId() == corretorLogado) {
+        if (imovelEncontrado.getCorretorResponsavel().getId().equals(corretorLogado)) {
             return;
         }
         if (imovelEncontrado.getStatusImovel().isFinalizado() || imovelEncontrado.getCompartilhamentoImovel() == CompartilhamentoImovelEnum.PRIVADO) {
@@ -55,7 +52,7 @@ public class ImovelValidator {
     }
 
     private void validaStatusCriacao(Imovel imovel) {
-        if (!imovel.getStatusImovel().equals(StatusImovelEnum.DISPONIVEL)) {
+        if (!StatusImovelEnum.DISPONIVEL.equals(imovel.getStatusImovel())) {
             throw new BusinessException("O status de criação do imovel deve ser DISPONIVEL.");
         }
     }
@@ -65,17 +62,14 @@ public class ImovelValidator {
     }
 
 
-    private void validarMudancaStatus(Imovel imovelPersistido, Imovel imovelAtualizado) {
-
-        StatusImovelEnum statusAtualizado = imovelAtualizado.getStatusImovel();
-        StatusImovelEnum statusPersistido = imovelPersistido.getStatusImovel();
+    private void validarMudancaStatus(StatusImovelEnum statusPersistido, StatusImovelEnum statusAtualizado) {
 
         if (statusAtualizado == null || statusAtualizado.equals(statusPersistido)) {
             return;
         }
 
         if (!statusPersistido.podeTransicionarPara(statusAtualizado)) {
-            throw new BusinessException("Não é permitido alterar status de " + statusPersistido + " para " + statusAtualizado);
+            throw new BusinessException("Transição de status não permitida");
         }
 
     }

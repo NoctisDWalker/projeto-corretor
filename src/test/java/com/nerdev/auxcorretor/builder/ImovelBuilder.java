@@ -26,4 +26,32 @@ public class ImovelBuilder {
                 .corretorResponsavel(corretor);
     }
 
+    public static Imovel.ImovelBuilder imovelValidoVendido(Corretor corretor) {
+        return Imovel.builder()
+                .id(UUID.randomUUID())
+                .titulo("Imovel para testes")
+                .descricao("Imovel de teste")
+                .valor(new BigDecimal(350000))
+                .finalidadeImovel(FinalidadeImovelEnum.VENDA)
+                .tipoImovel(TipoImovelEnum.CASA)
+                .endereco(EnderecoBuilder.enderecoValido().build())
+                .statusImovel(StatusImovelEnum.VENDIDO)
+                .compartilhamentoImovel(CompartilhamentoImovelEnum.PRIVADO)
+                .corretorResponsavel(corretor);
+    }
+
+    public static Imovel.ImovelBuilder imovelValidoInativo(Corretor corretor) {
+        return Imovel.builder()
+                .id(UUID.randomUUID())
+                .titulo("Imovel para testes vendido")
+                .descricao("Imovel de teste vendido")
+                .valor(new BigDecimal(400000))
+                .finalidadeImovel(FinalidadeImovelEnum.VENDA)
+                .tipoImovel(TipoImovelEnum.CASA)
+                .endereco(EnderecoBuilder.enderecoValido().build())
+                .statusImovel(StatusImovelEnum.INATIVO)
+                .compartilhamentoImovel(CompartilhamentoImovelEnum.PRIVADO)
+                .corretorResponsavel(corretor);
+    }
+
 }

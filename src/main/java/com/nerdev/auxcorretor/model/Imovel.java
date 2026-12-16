@@ -12,6 +12,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -71,10 +72,10 @@ public class Imovel {
 
     @Column(nullable = false, updatable = false)
     @CreatedDate
-    private LocalDate dataCadastro;
+    private LocalDateTime dataCadastro;
 
     @Column(nullable = false)
     @LastModifiedDate
-    private LocalDate dataAtualizacao;
+    private LocalDateTime dataAtualizacao;
 
 }
