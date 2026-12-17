@@ -7,7 +7,6 @@ import com.nerdev.auxcorretor.model.Atendimento;
 import com.nerdev.auxcorretor.model.enums.StatusAtendimentoEnum;
 import com.nerdev.auxcorretor.model.enums.StatusClienteEnum;
 import com.nerdev.auxcorretor.repository.AtendimentoRepository;
-import com.nerdev.auxcorretor.repository.ClienteRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,9 +30,6 @@ class AtendimentoValidatorTest {
 
     @Mock
     private AtendimentoRepository atendimentoRepository;
-
-    @Mock
-    private ClienteRepository clienteRepository;
 
     @InjectMocks
     private AtendimentoValidator atendimentoValidator;
@@ -166,7 +162,7 @@ class AtendimentoValidatorTest {
         var corretor = CorretorBuilder.corretorValidoSemDependencias().build();
         var atendimento = AtendimentoBuilder.atendimentoValidoEmAbertoSemVisitas().build();
         var imovel = ImovelBuilder.imovelValido(corretor).build();
-        var visita = VisitaBuilder.novaVisitaValidaAgendada(atendimento, imovel).build();
+        var visita = VisitaBuilder.visitaValidaAgendada(atendimento, imovel).build();
 
         atendimento.setVisitas(List.of(visita));
 

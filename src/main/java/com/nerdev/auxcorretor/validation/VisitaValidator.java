@@ -6,7 +6,6 @@ import com.nerdev.auxcorretor.model.Visita;
 import com.nerdev.auxcorretor.model.enums.StatusVisitaEnum;
 import com.nerdev.auxcorretor.repository.VisitaRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -68,12 +67,10 @@ public class VisitaValidator {
     }
 
     private void validarDuplicidadeHorario(Atendimento atendimento, Visita visita) {
-        boolean existeHorario;
-        if (visita.getId() == null) {
-            existeHorario = visitaRepository.existsByAtendimentoAndDataHoraAgendada(atendimento, visita.getDataHoraAgendada());
-        } else {
-            existeHorario = visitaRepository.existsByAtendimentoAndDataHoraAgendadaAndIdNot(atendimento, visita.getDataHoraAgendada(), visita.getId());
-        }
+        boolean existeHorario = visita.getId() == null
+                ? visitaRepository.existsByAtendimentoAndDataHoraAgendada(atendimento, visita.getDataHoraAgendada())
+                : visitaRepository.existsByAtendimentoAndDataHoraAgendadaAndIdNot(atendimento, visita.getDataHoraAgendada(), visita.getId());
+
         if (existeHorario) {
             throw new BusinessException("Já existe uma visita agendada para esta data e hora.");
         }

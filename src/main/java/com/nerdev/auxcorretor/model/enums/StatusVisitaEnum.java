@@ -49,8 +49,8 @@ public enum StatusVisitaEnum {
         );
 
         CANCELADA.proximosStatus = Set.of(REMARCADA);
+        NAO_COMPARECEU.proximosStatus = Set.of(REMARCADA);
         REALIZADA.proximosStatus = Set.of();
-        NAO_COMPARECEU.proximosStatus = Set.of();
     }
 
     public boolean podeTransicionarPara(StatusVisitaEnum destino) {
