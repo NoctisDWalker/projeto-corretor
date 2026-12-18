@@ -20,7 +20,7 @@ public enum StatusContaEnum {
     }
 
     static {
-        TRIAL.proximosStatus = Set.of(ATIVA, SUSPENSA);
+        TRIAL.proximosStatus = Set.of(ATIVA, SUSPENSA, CANCELADA);
         ATIVA.proximosStatus = Set.of(SUSPENSA, CANCELADA);
         SUSPENSA.proximosStatus = Set.of(ATIVA, CANCELADA);
         CANCELADA.proximosStatus = Set.of(ATIVA);
